@@ -1,5 +1,6 @@
 package com.autoinvis;
 
+import com.autoinvis.mixin.KeyMappingAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -319,7 +320,8 @@ public class SettingsScreen extends Screen {
 
 	private void bind(KeyMapping km, InputConstants.Key key) {
 		Minecraft mc = Minecraft.getInstance();
-		mc.options.setKey(km, key);
+		((KeyMappingAccessor) km).autoinvis$setKey(key);
+		mc.options.save();
 		KeyMapping.resetMapping();
 		capturing = null;
 		notice = "";

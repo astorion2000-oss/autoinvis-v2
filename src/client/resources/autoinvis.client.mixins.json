@@ -3,6 +3,7 @@
 	"package": "com.autoinvis.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"KeyMappingAccessor",
 		"MultiPlayerGameModeMixin"
 	],
 	"injectors": {
