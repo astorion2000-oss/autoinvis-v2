@@ -27,6 +27,7 @@ public class AutoInvisClient implements ClientModInitializer {
 	private static final int NO_POTION_WARN_TICKS = 200;
 
 	private static KeyMapping toggleKey;
+	private static KeyMapping openKey;
 
 	/** True while drinking; read by the mixin that stops the game from cancelling the drink. */
 	private static volatile boolean drinkingFlag = false;
@@ -47,8 +48,20 @@ public class AutoInvisClient implements ClientModInitializer {
 		return autoDrinkEnabled;
 	}
 
+	public static void setAutoDrinkEnabled(boolean value) {
+		autoDrinkEnabled = value;
+	}
+
 	public static PotionStats stats() {
 		return latest;
+	}
+
+	public static KeyMapping toggleKey() {
+		return toggleKey;
+	}
+
+	public static KeyMapping openKey() {
+		return openKey;
 	}
 
 	@Override
@@ -60,6 +73,12 @@ public class AutoInvisClient implements ClientModInitializer {
 				"key.autoinvis.toggle",
 				InputConstants.Type.KEYSYM,
 				GLFW.GLFW_KEY_K,
+				KeyMapping.Category.MISC
+		));
+		openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.autoinvis.open",
+				InputConstants.Type.KEYSYM,
+				GLFW.GLFW_KEY_RIGHT_SHIFT,
 				KeyMapping.Category.MISC
 		));
 		ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
@@ -77,6 +96,12 @@ public class AutoInvisClient implements ClientModInitializer {
 		Config cfg = Config.get();
 		PotionStats stats = PotionStats.compute(player, cfg);
 		latest = stats;
+
+		while (openKey.consumeClick()) {
+			if (mc.screen == null) {
+				mc.setScreen(new SettingsScreen());
+			}
+		}
 
 		while (toggleKey.consumeClick()) {
 			autoDrinkEnabled = !autoDrinkEnabled;
